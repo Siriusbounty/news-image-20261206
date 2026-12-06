@@ -18,8 +18,9 @@ single 1024x1024 PNG, that names its day in a full-width band —
    rescued by a self-driving boat.
 3. **Tunnel fire in Fujian, China:** 26 die, most of them bus passengers
    trapped behind a burning truck.
-4. **Hasan executed by firing squad:** the Fort Hood gunman dies at Fort
-   Hood — the first US military execution since 1961.
+4. **Bolton sentenced to six months:** ex-Trump adviser John Bolton is
+   sentenced on 4 Dec for keeping classified records; he must surrender
+   on 8 Feb 2027.
 5. **Papua riots kill 62:** Indonesia's deadliest Papua unrest in years;
    over 11,000 flee their homes.
 6. **23 migrants die off Tunisia:** a boat sinks on the way to Italy;
