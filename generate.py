@@ -183,7 +183,7 @@ def glyph_fujian(draw: ImageDraw.ImageDraw, box) -> None:
                      fill=(150, 148, 142))
 
 
-def glyph_hasan(draw: ImageDraw.ImageDraw, box) -> None:
+def glyph_bolton(draw: ImageDraw.ImageDraw, box) -> None:
     """Courthouse: navy ground, cream pediment and columns, gold base."""
     x0, y0, x1, y1 = box
     w, h = x1 - x0, y1 - y0
@@ -265,12 +265,12 @@ GLYPHS = {
     "reko": glyph_reko,
     "f16": glyph_f16,
     "fujian": glyph_fujian,
-    "hasan": glyph_hasan,
+    "bolton": glyph_bolton,
     "papua": glyph_papua,
     "tunisia": glyph_tunisia,
 }
 
-BAND_COLORS = {"f16": NAVY, "fujian": ORANGE, "hasan": DARK, "papua": GREEN}
+BAND_COLORS = {"f16": NAVY, "fujian": ORANGE, "bolton": DARK, "papua": GREEN}
 
 
 def parse_args(argv=None):
