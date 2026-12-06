@@ -27,6 +27,7 @@ import hashlib
 import io
 import json
 import math
+import random
 import sys
 from pathlib import Path
 
@@ -52,6 +53,10 @@ STEEL = (58, 74, 102)
 SEA = (16, 78, 122)
 SKY = (135, 178, 214)
 YELLOW = (255, 204, 0)
+
+# Fixed seed for the paper grain: the same seed on every run means the
+# finished page is byte-identical whenever the stories are unchanged.
+GRAIN_SEED = 20261206
 
 FONT_DIR = Path("/usr/share/fonts/truetype/dejavu")
 SERIF_BOLD = FONT_DIR / "DejaVuSerif-Bold.ttf"
@@ -308,6 +313,7 @@ def masthead(draw: ImageDraw.ImageDraw, paper_name: str, date_line: str) -> None
     small = font(SANS_BOLD, 18)
     draw.text((MARGIN, 32), "WORLD EDITION", font=small, fill=INK, anchor="la")
     draw.text((RIGHT, 32), "ONE DAY — ONE PICTURE", font=small, fill=INK, anchor="ra")
+    issue_line(draw)
     f = fit_font(draw, paper_name, SERIF_BOLD, 62, CONTENT_W)
     draw.text((SIZE // 2, 46), paper_name, font=f, fill=INK, anchor="ma")
     draw.line((MARGIN, 114, RIGHT, 114), fill=INK, width=3)
@@ -407,6 +413,46 @@ def footer(draw: ImageDraw.ImageDraw) -> None:
               font=f, fill=FAINT, anchor="ma")
 
 
+def apply_paper_grain(img: Image.Image) -> Image.Image:
+    """A whisper of paper grain over the finished page.
+
+    Twenty-six hundred two-pixel flecks, half a shade darker and half a
+    shade lighter than the paper, scattered by a fixed-seed generator.
+    The effect reads as newsprint fibre at full size and vanishes at
+    thumbnail size; the fixed seed keeps the output deterministic.
+    """
+    rng = random.Random(GRAIN_SEED)
+    overlay = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
+    fleck = ImageDraw.Draw(overlay)
+    for _ in range(2600):
+        x = rng.randint(0, SIZE - 2)
+        y = rng.randint(0, SIZE - 2)
+        tone = rng.choice(((90, 84, 70), (255, 252, 244)))
+        fleck.rectangle((x, y, x + 1, y + 1), fill=tone + (9,))
+    return Image.alpha_composite(img.convert("RGBA"), overlay).convert("RGB")
+
+
+def section_rules(draw: ImageDraw.ImageDraw, gap_y: int) -> None:
+    """A hairline double rule across the gap between two sections.
+
+    The dark line carries the break; the faint line a breath below it
+    keeps the rule from reading as another box edge. Classic newspaper
+    furniture for a crowded front page.
+    """
+    draw.line((MARGIN, gap_y, RIGHT, gap_y), fill=INK, width=1)
+    draw.line((MARGIN, gap_y + 3, RIGHT, gap_y + 3), fill=FAINT, width=1)
+
+
+def issue_line(draw: ImageDraw.ImageDraw) -> None:
+    """The issue line, centred on the masthead's top row.
+
+    Volume and issue numbers are the paper's own running count, kept
+    consistent with the footer; they name no real-world edition.
+    """
+    f = font(SANS_BOLD, 18)
+    draw.text((SIZE // 2, 32), "VOL. II — No. 341", font=f, fill=INK, anchor="ma")
+
+
 def render(data: dict) -> Image.Image:
     img = Image.new("RGB", (SIZE, SIZE), PAPER)
     draw = ImageDraw.Draw(img)
@@ -414,12 +460,14 @@ def render(data: dict) -> Image.Image:
     stories = {s["slot"]: s for s in data["stories"] if s["slot"] != "grid"}
     grid = [s for s in data["stories"] if s["slot"] == "grid"]
     lead_panel(draw, stories["lead"])
+    section_rules(draw, 466)
     positions = [(MARGIN, 474), (522, 474), (MARGIN, 672), (522, 672)]
     for story, (gx, gy) in zip(grid, positions):
         grid_panel(draw, story, gx, gy)
+    section_rules(draw, 860)
     sport_strip(draw, stories["strip"])
     footer(draw)
-    return img
+    return apply_paper_grain(img)
 
 
 def main(argv=None) -> None:
